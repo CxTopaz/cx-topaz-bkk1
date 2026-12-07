@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cx Topaz BKK1</title>
+<meta name="description" content="CX Workspace — Activity & Document · Topaz BKK1">
+<meta name="theme-color" content="#6b1243">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cx Topaz BKK1">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--p900:#4a0d2e;--p800:#6b1243;--p700:#9c1b5c;--p100:#fde4ef;--bg:#fff5f9}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--p800);overflow:hidden;
+  font-family:"Noto Sans Thai","Sukhumvit Set","Leelawadee UI",system-ui,-apple-system,sans-serif}
+#wrap{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  background:linear-gradient(var(--p800) 0 env(safe-area-inset-top),var(--bg) 0)}
+#app{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+#splash,#off{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  color:#fff;background:linear-gradient(150deg,var(--p700),var(--p900));text-align:center;padding:24px;z-index:5;transition:opacity .35s}
+#splash img,#off img{width:112px;height:112px;border-radius:26px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+#splash h1,#off h1{margin:0;font-size:24px;font-weight:700;letter-spacing:.2px}
+#splash p,#off p{margin:0;color:var(--p100);font-size:14px;line-height:1.6;max-width:300px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.hide{opacity:0;pointer-events:none}
+#off{display:none}
+.btn{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:12px;padding:12px 22px;min-height:44px;cursor:pointer;background:#fff;color:var(--p800)}
+#inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;display:none;align-items:center;gap:12px;
+  background:#fff;color:#2a1520;border-radius:16px;padding:12px 12px 12px 14px;box-shadow:0 10px 30px rgba(74,13,46,.28);max-width:520px;margin:0 auto}
+#inst img{width:40px;height:40px;border-radius:10px;flex:none}
+#inst .t{flex:1;font-size:13px;line-height:1.45}
+#inst b{display:block;font-size:14px;color:var(--p800)}
+#inst .btn{background:var(--p800);color:#fff;padding:10px 14px;font-size:14px}
+#inst .x{background:none;border:0;font-size:22px;color:#937d88;width:36px;height:44px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="app" title="Cx Topaz BKK1" allow="clipboard-write; fullscreen"></iframe></div>
+
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <h1>Cx Topaz BKK1</h1>
+  <div class="spin" aria-hidden="true"></div>
+  <p id="sMsg">กำลังเชื่อมต่อระบบ…</p>
+</div>
+
+<div id="off">
+  <img src="icon-192.png" alt="">
+  <h1>ไม่มีการเชื่อมต่ออินเทอร์เน็ต</h1>
+  <p>แอปต้องใช้อินเทอร์เน็ตเพื่อดึงข้อมูลล่าสุดจากระบบ ตรวจสอบ Wi-Fi หรือเน็ตมือถือ แล้วลองใหม่อีกครั้ง</p>
+  <button class="btn" id="retry">ลองใหม่</button>
+</div>
+
+<div id="inst" role="dialog" aria-label="ติดตั้งแอป">
+  <img src="icon-192.png" alt="">
+  <div class="t"><b>ติดตั้ง Cx Topaz BKK1</b><span id="iTxt">เพิ่มไอคอนบนหน้าจอเพื่อเปิดแบบแอป</span></div>
+  <button class="btn" id="iBtn">ติดตั้ง</button>
+  <button class="x" id="iX" aria-label="ปิด">×</button>
+</div>
+
+<script>
+{
+  const APP_URL = 'https://script.google.com/macros/s/AKfycbzJ6rgDT7-8ZKAPY9LxLi3gUucdpCDhFwNCVZbEhMcOYn-y0NrwapOFaa5mVu5FjGN6/exec';
+  const frame = document.getElementById('app');
+  const splash = document.getElementById('splash');
+  const off = document.getElementById('off');
+  const sMsg = document.getElementById('sMsg');
+  let loaded = false, slowT = 0, failT = 0;
+
+  const hideSplash = () => { splash.classList.add('hide'); };
+  const showOffline = () => { off.style.display = 'flex'; splash.classList.add('hide'); };
+
+  function start() {
+    off.style.display = 'none';
+    splash.classList.remove('hide');
+    sMsg.textContent = 'กำลังเชื่อมต่อระบบ…';
+    if (!navigator.onLine) { showOffline(); return; }
+    loaded = false;
+    frame.src = APP_URL;
+    clearTimeout(slowT); clearTimeout(failT);
+    slowT = setTimeout(() => { if (!loaded) sMsg.textContent = 'สัญญาณช้า กำลังโหลดต่อ…'; }, 6000);
+    failT = setTimeout(hideSplash, 20000);
+  }
+
+  frame.addEventListener('load', () => {
+    if (!frame.src) return;
+    loaded = true;
+    setTimeout(hideSplash, 900);
+  });
+  document.getElementById('retry').addEventListener('click', start);
+  window.addEventListener('online', () => { if (off.style.display === 'flex') start(); });
+  window.addEventListener('offline', () => { if (!loaded) showOffline(); });
+
+  const inst = document.getElementById('inst'), iBtn = document.getElementById('iBtn'), iTxt = document.getElementById('iTxt');
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('cxInstallHide') === '1'; } catch (e) {}
+  let deferred = null;
+
+  function showInstall() { if (!standalone && !dismissed) inst.style.display = 'flex'; }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; showInstall(); });
+  window.addEventListener('appinstalled', () => { inst.style.display = 'none'; });
+  if (ios && !standalone) {
+    iTxt.textContent = 'กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) ใน Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"';
+    iBtn.style.display = 'none';
+    setTimeout(showInstall, 2500);
+  }
+  iBtn.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    try { await deferred.userChoice; } catch (e) {}
+    deferred = null; inst.style.display = 'none';
+  });
+  document.getElementById('iX').addEventListener('click', () => {
+    inst.style.display = 'none';
+    try { localStorage.setItem('cxInstallHide', '1'); } catch (e) {}
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+  start();
+}
+</script>
+</body>
+</html>
